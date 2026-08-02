@@ -3,11 +3,25 @@ import swaggerUi from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
 import dotenv from 'dotenv';
 
+import { PrismaClient } from './generated/prisma';
+
+import { Pool } from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
+
 dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3000;
 const environment = process.env.NODE_ENV || 'development';
+
+// Adatbázis kapcsolat kiépítése az adapterrel
+const connectionString = process.env.DATABASE_URL;
+const pool = new Pool({ connectionString });
+const adapter = new PrismaPg(pool);
+const prisma = new PrismaClient({ adapter });
+
+// FONTOS: Ez teszi lehetővé, hogy az Express olvassa a JSON formátumú kéréseket (POST body)
+app.use(express.json());
 
 // Swagger config
 const swaggerOptions = {
@@ -52,6 +66,81 @@ if (environment === 'development') {
  */
 app.get("/", (req, res) => {
   res.send("Task Manager API is running perfectly! 🚀");
+});
+
+/**
+ * @openapi
+ * /users:
+ *   post:
+ *     summary: Új felhasználó létrehozása (Regisztráció)
+ *     description: Létrehoz egy új felhasználót az adatbázisban.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userName
+ *               - firstName
+ *               - lastName
+ *               - email
+ *               - password
+ *             properties:
+ *               userName:
+ *                 type: string
+ *               firstName:
+ *                 type: string
+ *               lastName:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Felhasználó sikeresen létrehozva
+ *       400:
+ *         description: Validációs hiba vagy a felhasználó már létezik
+ */
+app.post('/users', async (req, res) => {
+  try {
+    const { userName, firstName, lastName, email, password } = req.body;
+
+    // 1. Egyszerű validáció: ellenőrizzük, hogy minden kötelező adat megérkezett-e
+    if (!userName || !firstName || !lastName || !email || !password) {
+      return res.status(400).json({ error: 'Minden mező kitöltése kötelező!' });
+    }
+
+    // 2. Felhasználó elmentése a Prismán keresztül
+    // TODO: Később a jelszót hash-elni kell mentés előtt!
+    const newUser = await prisma.user.create({
+      data: {
+        userName,
+        firstName,
+        lastName,
+        email,
+        password, // Egyelőre nyersen tároljuk, később titkosítjuk!
+      },
+    });
+
+    // 3. Sikeres válasz (a jelszót biztonsági okokból nem küldjük vissza!)
+    res.status(201).json({
+      id: newUser.id,
+      userName: newUser.userName,
+      email: newUser.email,
+      createdAt: newUser.createdAt
+    });
+
+  } catch (error: any) {
+    // P2002 a Prisma hibakódja arra, ha a @unique megszorítás elbukik (pl. foglalt email)
+    if (error.code === 'P2002') {
+      return res.status(400).json({ error: 'Ez a felhasználónév vagy email cím már foglalt!' });
+    }
+
+    console.error(error);
+    res.status(500).json({ error: 'Belső szerverhiba történt' });
+  }
 });
 
 // Start the server
