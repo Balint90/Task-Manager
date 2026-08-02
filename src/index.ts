@@ -11,6 +11,8 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import middleware from 'i18next-http-middleware';
 import i18next from './i18n';
 
+import bcrypt from 'bcrypt';
+
 dotenv.config();
 
 const app = express();
@@ -124,15 +126,17 @@ app.post('/users', async (req, res) => {
       return res.status(400).json({ error: req.t('errors.requiredFields') });
     }
 
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+
     // 2. Felhasználó elmentése a Prismán keresztül
-    // TODO: Később a jelszót hash-elni kell mentés előtt!
     const newUser = await prisma.user.create({
       data: {
         userName,
         firstName,
         lastName,
         email,
-        password, // Egyelőre nyersen tároljuk, később titkosítjuk!
+        password: hashedPassword,
       },
     });
 
