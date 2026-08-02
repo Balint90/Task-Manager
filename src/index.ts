@@ -1,9 +1,13 @@
 import express from "express";
 import swaggerUi from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
+const environment = process.env.NODE_ENV || 'development';
 
 // Swagger config
 const swaggerOptions = {
@@ -24,9 +28,11 @@ const swaggerOptions = {
   apis: ['./src/index.ts'],
 };
 
-// Generate docs based on the config and make it available on the /api-docs path
-const swaggerSpec = swaggerJsdoc(swaggerOptions);
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+// Only in dev env: Generate docs based on the config and make it available on the /api-docs path
+if (environment === 'development') {
+  const swaggerSpec = swaggerJsdoc(swaggerOptions);
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+}
 
 // Simple API endpoint for test purposes
 /**
@@ -50,5 +56,8 @@ app.get("/", (req, res) => {
 
 // Start the server
 app.listen(port, () => {
-  console.log(`Server is running at http://localhost:${port}`);
+  console.log(`[Server] Running in ${environment} mode at http://localhost:${port}`);
+  if (environment === 'development') {
+    console.log(`[Swagger] Documentation available at http://localhost:${port}/api-docs`);
+  }
 });
