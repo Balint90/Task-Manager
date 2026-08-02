@@ -8,6 +8,9 @@ import { PrismaClient } from './generated/prisma';
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 
+import middleware from 'i18next-http-middleware';
+import i18next from './i18n';
+
 dotenv.config();
 
 const app = express();
@@ -22,6 +25,8 @@ const prisma = new PrismaClient({ adapter });
 
 // FONTOS: Ez teszi lehetővé, hogy az Express olvassa a JSON formátumú kéréseket (POST body)
 app.use(express.json());
+// i18next middleware
+app.use(middleware.handle(i18next));
 
 // Swagger config
 const swaggerOptions = {
@@ -74,6 +79,13 @@ app.get("/", (req, res) => {
  *   post:
  *     summary: Új felhasználó létrehozása (Regisztráció)
  *     description: Létrehoz egy új felhasználót az adatbázisban.
+ *     parameters:
+ *       - in: header
+ *         name: Accept-Language
+ *         schema:
+ *           type: string
+ *           default: hu
+ *         description: A válasz nyelve (pl. en, hu)
  *     requestBody:
  *       required: true
  *       content:
@@ -109,7 +121,7 @@ app.post('/users', async (req, res) => {
 
     // 1. Egyszerű validáció: ellenőrizzük, hogy minden kötelező adat megérkezett-e
     if (!userName || !firstName || !lastName || !email || !password) {
-      return res.status(400).json({ error: 'Minden mező kitöltése kötelező!' });
+      return res.status(400).json({ error: req.t('errors.requiredFields') });
     }
 
     // 2. Felhasználó elmentése a Prismán keresztül
@@ -135,11 +147,11 @@ app.post('/users', async (req, res) => {
   } catch (error: any) {
     // P2002 a Prisma hibakódja arra, ha a @unique megszorítás elbukik (pl. foglalt email)
     if (error.code === 'P2002') {
-      return res.status(400).json({ error: 'Ez a felhasználónév vagy email cím már foglalt!' });
+      return res.status(400).json({ error: req.t('errors.duplicateUser') });
     }
 
     console.error(error);
-    res.status(500).json({ error: 'Belső szerverhiba történt' });
+    res.status(500).json({ error: req.t('errors.internalError') });
   }
 });
 
