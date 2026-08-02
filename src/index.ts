@@ -13,6 +13,8 @@ import i18next from './i18n';
 
 import bcrypt from 'bcrypt';
 
+import jwt from 'jsonwebtoken';
+
 dotenv.config();
 
 const app = express();
@@ -154,6 +156,90 @@ app.post('/users', async (req, res) => {
       return res.status(400).json({ error: req.t('errors.duplicateUser') });
     }
 
+    console.error(error);
+    res.status(500).json({ error: req.t('errors.internalError') });
+  }
+});
+
+/**
+ * @openapi
+ * /login:
+ *   post:
+ *     summary: Bejelentkezés (Login)
+ *     description: Ellenőrzi a hitelesítő adatokat és visszaad egy JWT tokent.
+ *     parameters:
+ *       - in: header
+ *         name: Accept-Language
+ *         schema:
+ *           type: string
+ *           default: hu
+ *         description: A válasz nyelve (pl. en, hu)
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *             properties:
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Sikeres bejelentkezés (Token visszaadva)
+ *       400:
+ *         description: Hiányzó adatok
+ *       401:
+ *         description: Hibás hitelesítő adatok
+ */
+app.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ error: req.t('errors.requiredFields') });
+    }
+
+    // 1. Felhasználó megkeresése email alapján
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      return res.status(401).json({ error: req.t('errors.invalidCredentials') });
+    }
+
+    // 2. Jelszó ellenőrzése bcrypt-tel (összehasonlítja a beírt nyers jelszót a hash-sel)
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return res.status(401).json({ error: req.t('errors.invalidCredentials') });
+    }
+
+    // 3. JWT token generálása (a payload-ba csak az ID-t rakjuk, érzékeny adatot SOHA)
+    const token = jwt.sign(
+      { userId: user.id },
+      process.env.JWT_SECRET!,
+      { expiresIn: '1d' } // A token 1 nap után lejár
+    );
+
+    // 4. Utolsó bejelentkezés idejének frissítése a te saját Prisma modelled alapján!
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { loggedIn: new Date() }
+    });
+
+    // 5. Válasz visszaküldése a kliensnek
+    res.status(200).json({
+      token,
+      user: {
+        id: user.id,
+        userName: user.userName,
+        email: user.email
+      }
+    });
+
+  } catch (error) {
     console.error(error);
     res.status(500).json({ error: req.t('errors.internalError') });
   }

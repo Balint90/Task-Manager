@@ -12,7 +12,8 @@ i18next
                     errors: {
                         requiredFields: 'All fields are required!',
                         duplicateUser: 'This username or email is already taken!',
-                        internalError: 'An internal server error occurred'
+                        internalError: 'An internal server error occurred',
+                        invalidCredentials: 'Invalid email or password!'
                     }
                 }
             },
@@ -21,7 +22,8 @@ i18next
                     errors: {
                         requiredFields: 'Minden mező kitöltése kötelező!',
                         duplicateUser: 'Ez a felhasználónév vagy email cím már foglalt!',
-                        internalError: 'Belső szerverhiba történt'
+                        internalError: 'Belső szerverhiba történt',
+                        invalidCredentials: 'Hibás email vagy jelszó!'
                     }
                 }
             }

@@ -12,6 +12,7 @@
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.1.2",
     "@types/pg": "^8.20.3",
     "@types/swagger-jsdoc": "^6.0.4",
@@ -28,6 +29,7 @@
     "express": "^5.2.1",
     "i18next": "^26.3.6",
     "i18next-http-middleware": "^3.9.8",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.22.0",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
