@@ -411,6 +411,64 @@ app.post('/tasks', authenticate, async (req: AuthRequest, res: Response) => {
   }
 });
 
+/**
+ * @openapi
+ * /projects:
+ *   get:
+ *     summary: Projektek listázása
+ *     description: Visszaadja az összes projektet a hozzájuk tartozó feladatokkal együtt. (ZÁRT VÉGPONT)
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Sikeres lekérdezés
+ */
+app.get('/projects', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const projects = await prisma.project.findMany({
+      // Itt a Prisma varázslat: behúzza a kapcsolódó tábla adatait is!
+      include: {
+        tasks: true
+      }
+    });
+
+    res.status(200).json(projects);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: req.t('errors.internalError') });
+  }
+});
+
+/**
+ * @openapi
+ * /tasks:
+ *   get:
+ *     summary: Saját feladatok listázása
+ *     description: Visszaadja a bejelentkezett felhasználóhoz rendelt feladatokat, a projekt adataival együtt. (ZÁRT VÉGPONT)
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Sikeres lekérdezés
+ */
+app.get('/tasks', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const tasks = await prisma.task.findMany({
+      where: {
+        userId: req.userId // Csak a belépett felhasználó feladatait kérjük le!
+      },
+      include: {
+        project: true // Itt pedig visszafelé működik az include: betölti a projektet, amihez a feladat tartozik
+      }
+    });
+
+    res.status(200).json(tasks);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: req.t('errors.internalError') });
+  }
+});
+
 // Start the server
 app.listen(port, () => {
   console.log(`[Server] Running in ${environment} mode at http://localhost:${port}`);
