@@ -1,4 +1,4 @@
-import express from "express";
+import express, { Response } from "express";
 import swaggerUi from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
 import dotenv from 'dotenv';
@@ -14,6 +14,8 @@ import i18next from './i18n';
 import bcrypt from 'bcrypt';
 
 import jwt from 'jsonwebtoken';
+
+import { authenticate, AuthRequest } from './middleware/auth';
 
 dotenv.config();
 
@@ -46,6 +48,16 @@ const swaggerOptions = {
         url: `http://localhost:${port}`,
       },
     ],
+    // Ez mondja meg a Swaggernek, hogy JWT tokeneket használunk
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+        },
+      },
+    },
   },
   // Set the location of JSDoc comments for Swagger
   apis: ['./src/index.ts'],
@@ -239,6 +251,160 @@ app.post('/login', async (req, res) => {
       }
     });
 
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: req.t('errors.internalError') });
+  }
+});
+
+/**
+ * @openapi
+ * /me:
+ *   get:
+ *     summary: Saját profil lekérdezése
+ *     description: Visszaadja a bejelentkezett felhasználó adatait. (ZÁRT VÉGPONT)
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: Accept-Language
+ *         schema:
+ *           type: string
+ *           default: hu
+ *     responses:
+ *       200:
+ *         description: Sikeres lekérdezés
+ *       401:
+ *         description: Nincs vagy érvénytelen token
+ */
+// Figyeld meg: app.get(útvonal, MIDDLEWARE, végpont_logika)
+app.get('/me', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    // A req.userId-t az authenticate middleware tette rá a kérésre!
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId! },
+      // A select-tel biztosítjuk, hogy a jelszót soha ne küldjük vissza!
+      select: {
+        id: true,
+        userName: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        createdAt: true,
+      }
+    });
+
+    if (!user) {
+      // Ha valamiért törölték volna a felhasználót a token kiadása óta
+      return res.status(401).json({ error: req.t('errors.invalidToken') });
+    }
+
+    res.status(200).json(user);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: req.t('errors.internalError') });
+  }
+});
+
+/**
+ * @openapi
+ * /projects:
+ *   post:
+ *     summary: Új projekt létrehozása
+ *     description: Létrehoz egy új projektet. (ZÁRT VÉGPONT)
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *             properties:
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Projekt sikeresen létrehozva
+ */
+app.post('/projects', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const { name, description } = req.body;
+
+    if (!name) {
+      return res.status(400).json({ error: req.t('errors.requiredFields') });
+    }
+
+    const newProject = await prisma.project.create({
+      data: { name, description },
+    });
+
+    res.status(201).json(newProject);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: req.t('errors.internalError') });
+  }
+});
+
+/**
+ * @openapi
+ * /tasks:
+ *   post:
+ *     summary: Új feladat létrehozása
+ *     description: Létrehoz egy új feladatot egy meglévő projekthez. (ZÁRT VÉGPONT)
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - title
+ *               - projectId
+ *             properties:
+ *               title:
+ *                 type: string
+ *               projectId:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Feladat sikeresen létrehozva
+ */
+app.post('/tasks', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const { title, projectId } = req.body;
+
+    if (!title || !projectId) {
+      return res.status(400).json({ error: req.t('errors.requiredFields') });
+    }
+
+    // Ellenőrizzük, hogy létezik-e a megadott projekt
+    const projectExists = await prisma.project.findUnique({
+      where: { id: projectId }
+    });
+
+    if (!projectExists) {
+      return res.status(404).json({ error: req.t('errors.projectNotFound') });
+    }
+
+    // Feladat létrehozása. A userId-t a tokenből (middleware) kapjuk, 
+    // így automatikusan a beküldőhöz rendeljük (assignee) a feladatot!
+    const newTask = await prisma.task.create({
+      data: {
+        title,
+        projectId,
+        userId: req.userId,
+        status: 'TODO' // Az Enum alapértelmezett értéke
+      },
+    });
+
+    res.status(201).json(newTask);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: req.t('errors.internalError') });
