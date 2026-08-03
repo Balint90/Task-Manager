@@ -25,9 +25,15 @@ if (isDevelopment) {
  * /:
  *   get:
  *     summary: API státusz ellenőrzése (Health check)
+ *     description: Visszaad egy egyszerű üzenetet, ami igazolja, hogy az API fut.
  *     responses:
  *       200:
  *         description: Sikeres válasz
+ *         content:
+ *           text/html:
+ *             schema:
+ *               type: string
+ *               example: Task Manager API is running perfectly! 🚀
  */
 app.get('/', (req, res) => {
   res.send('Task Manager API is running perfectly! 🚀');
