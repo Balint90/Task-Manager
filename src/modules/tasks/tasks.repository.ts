@@ -13,6 +13,26 @@ export const tasksRepository = {
     return prisma.task.create({ data });
   },
 
+  findByIdAndUserId(taskId: string, userId: string) {
+    return prisma.task.findFirst({
+      where: {
+        id: taskId,
+        userId,
+      },
+    });
+  },
+
+  updateStatus(taskId: string, status: TaskStatus) {
+    return prisma.task.update({
+      where: {
+        id: taskId,
+      },
+      data: {
+        status,
+      },
+    });
+  },
+
   findAssignedToUser(userId: string) {
     return prisma.task.findMany({
       where: {

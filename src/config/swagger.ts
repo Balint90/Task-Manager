@@ -216,6 +216,17 @@ export const swaggerSpec = swaggerJsdoc({
             },
           },
         },
+        UpdateTaskStatusInput: {
+          type: 'object',
+          required: ['status'],
+          properties: {
+            status: {
+              type: 'string',
+              enum: ['TODO', 'IN_PROGRESS', 'DONE'],
+              example: 'IN_PROGRESS',
+            },
+          },
+        },
         Task: {
           type: 'object',
           properties: {

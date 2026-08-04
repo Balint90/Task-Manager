@@ -2,7 +2,7 @@ import { TaskStatus } from '../../generated/prisma';
 import { ApiError } from '../../shared/errors/ApiError';
 import { projectsRepository } from '../projects/projects.repository';
 import { tasksRepository } from './tasks.repository';
-import { CreateTaskInput } from './tasks.validation';
+import { CreateTaskInput, UpdateTaskStatusInput } from './tasks.validation';
 
 export const tasksService = {
   async create(input: CreateTaskInput, userId: string) {
@@ -22,5 +22,15 @@ export const tasksService = {
 
   listAssignedToUser(userId: string) {
     return tasksRepository.findAssignedToUser(userId);
+  },
+
+  async updateStatus(taskId: string, userId: string, input: UpdateTaskStatusInput) {
+    const task = await tasksRepository.findByIdAndUserId(taskId, userId);
+
+    if (!task) {
+      throw new ApiError(404, 'errors.taskNotFound');
+    }
+
+    return tasksRepository.updateStatus(taskId, input.status);
   },
 };
