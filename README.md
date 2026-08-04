@@ -56,6 +56,7 @@ In development, Swagger UI is available at `http://localhost:3000/api-docs`.
 
 ```bash
 npm run dev
+npm test
 npm run typecheck
 ```
 

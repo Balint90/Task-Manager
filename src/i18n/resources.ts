@@ -5,6 +5,8 @@ export const resources: Resource = {
     translation: {
       errors: {
         requiredFields: 'All fields are required!',
+        invalidFields: 'One or more fields are invalid!',
+        invalidId: 'Invalid identifier format!',
         duplicateUser: 'This username or email is already taken!',
         internalError: 'An internal server error occurred',
         invalidCredentials: 'Invalid email or password!',
@@ -20,6 +22,8 @@ export const resources: Resource = {
     translation: {
       errors: {
         requiredFields: 'Minden mező kitöltése kötelező!',
+        invalidFields: 'Egy vagy több mező érvénytelen!',
+        invalidId: 'Érvénytelen azonosító formátum!',
         duplicateUser: 'Ez a felhasználónév vagy email cím már foglalt!',
         internalError: 'Belső szerverhiba történt',
         invalidCredentials: 'Hibás email vagy jelszó!',

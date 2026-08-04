@@ -1,8 +1,8 @@
 import { Response } from 'express';
 
-import { ApiError } from '../../shared/errors/ApiError';
 import { getAuthenticatedUserId } from '../../shared/http/auth';
 import { AuthRequest } from '../../shared/types/auth-request';
+import { parseRequiredUuid } from '../../shared/validation/strings';
 import { tasksService } from './tasks.service';
 import { validateCreateTaskInput, validateUpdateTaskStatusInput } from './tasks.validation';
 
@@ -25,11 +25,7 @@ export const tasksController = {
   async updateStatus(req: AuthRequest, res: Response) {
     const userId = getAuthenticatedUserId(req);
     const { id } = req.params;
-    const taskId = Array.isArray(id) ? id[0] : id;
-
-    if (!taskId) {
-      throw new ApiError(400, 'errors.requiredFields');
-    }
+    const taskId = parseRequiredUuid(Array.isArray(id) ? id[0] : id);
 
     const input = validateUpdateTaskStatusInput(req.body);
     const task = await tasksService.updateStatus(taskId, userId, input);

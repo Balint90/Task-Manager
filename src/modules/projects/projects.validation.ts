@@ -1,4 +1,4 @@
-import { ApiError } from '../../shared/errors/ApiError';
+import { parseOptionalString, parseRequiredString } from '../../shared/validation/strings';
 
 export type CreateProjectInput = {
   name: string;
@@ -6,11 +6,8 @@ export type CreateProjectInput = {
 };
 
 export const validateCreateProjectInput = (body: Partial<CreateProjectInput>) => {
-  const { name, description } = body;
-
-  if (!name) {
-    throw new ApiError(400, 'errors.requiredFields');
-  }
+  const name = parseRequiredString(body.name);
+  const description = parseOptionalString(body.description);
 
   if (description === undefined) {
     return { name };
