@@ -40,7 +40,7 @@ export const tasksRouter = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-tasksRouter.post('/tasks', authenticate, asyncHandler(tasksController.create));
+tasksRouter.post('/', authenticate, asyncHandler(tasksController.create));
 
 /**
  * @openapi
@@ -90,7 +90,7 @@ tasksRouter.post('/tasks', authenticate, asyncHandler(tasksController.create));
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-tasksRouter.patch('/tasks/:id/status', authenticate, asyncHandler(tasksController.updateStatus));
+tasksRouter.patch('/:id/status', authenticate, asyncHandler(tasksController.updateStatus));
 
 /**
  * @openapi
@@ -110,4 +110,4 @@ tasksRouter.patch('/tasks/:id/status', authenticate, asyncHandler(tasksControlle
  *               items:
  *                 $ref: '#/components/schemas/TaskWithProject'
  */
-tasksRouter.get('/tasks', authenticate, asyncHandler(tasksController.listMine));
+tasksRouter.get('/', authenticate, asyncHandler(tasksController.listMine));

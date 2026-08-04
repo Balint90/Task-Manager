@@ -34,7 +34,7 @@ export const projectsRouter = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-projectsRouter.post('/projects', authenticate, asyncHandler(projectsController.create));
+projectsRouter.post('/', authenticate, asyncHandler(projectsController.create));
 
 /**
  * @openapi
@@ -54,4 +54,4 @@ projectsRouter.post('/projects', authenticate, asyncHandler(projectsController.c
  *               items:
  *                 $ref: '#/components/schemas/ProjectWithTasks'
  */
-projectsRouter.get('/projects', authenticate, asyncHandler(projectsController.list));
+projectsRouter.get('/', authenticate, asyncHandler(projectsController.list));

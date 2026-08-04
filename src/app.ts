@@ -41,8 +41,8 @@ app.get('/', (req, res) => {
 
 app.use(usersRouter);
 app.use(authRouter);
-app.use(projectsRouter);
-app.use(tasksRouter);
+app.use('/projects', projectsRouter);
+app.use('/tasks', tasksRouter);
 
 app.use(errorMiddleware);
 
