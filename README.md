@@ -1,100 +1,75 @@
-# Task Manager API 🚀
+# Task Manager API
 
-Egy modern, Node.js alapú REST API feladatok, projektek és csapatok kezelésére.
+A REST API for managing projects and tasks, built with Node.js, Express and TypeScript.
 
-## 🛠️ Használt Technológiák
+## Features
 
-- **Környezet:** Node.js
-- **Keretrendszer:** Express.js
-- **Nyelv:** TypeScript
-- **Adatbázis:** PostgreSQL (Docker)
-- **ORM:** Prisma
+- User registration with bcrypt password hashing
+- Login with JWT tokens that expire after one day
+- Protected endpoints for creating and listing projects and tasks
+- Hungarian and English responses, selected with the `Accept-Language` header
+- Interactive API documentation with Swagger UI in development mode
 
-## ⚙️ Telepítés és Futtatás
+## Tech stack
 
-### Előfeltételek
+- Node.js, Express 5, TypeScript
+- PostgreSQL 15 in Docker
+- Prisma ORM
+- JSON Web Tokens, bcrypt
+- i18next, Swagger UI
 
-- Node.js telepítve
-- Docker Desktop telepítve és fut
+## Getting started
 
-### Lépések
+You need Node.js and Docker Desktop.
 
-1. **Függőségek telepítése:**
-
-   ```bash
-   npm install
-   ```
-
-2. **Adatbázis indítása:**
-
-   Bash
-   docker compose up -d
-
-3. **Környezeti változók beállítása:**
-   Másold a `.env.example` fájlt az `.env` fájlba és töltsd ki az adatbázis hitelesítő adatait:
-
-   bash
-   cp .env.example .env
-
-4. **Adatbázis migrációk futtatása:**
-
-   Bash
-   npx prisma migrate dev
-
-5. **Fejlesztői szerver indítása:**
-
-   Bash
-   npm run dev
-
-   A szerver a http://localhost:3000 címen lesz elérhető.
-
-# Task Manager API 🚀
-
-A modern, Node.js-based REST API for managing tasks, projects, and teams.
-
-## 🛠️ Tech Stack
-
-- **Environment:** Node.js
-- **Framework:** Express.js
-- **Language:** TypeScript
-- **Database:** PostgreSQL (Docker)
-- **ORM:** Prisma
-
-## ⚙️ Installation and Setup
-
-### Prerequisites
-
-- Node.js installed
-- Docker Desktop installed and running
-
-### Steps to Run
-
-1. **Install dependencies:**
+1. Install the dependencies:
 
    ```bash
    npm install
    ```
 
-2. **Start the database:**
+2. Start the database:
 
-   Bash
+   ```bash
    docker compose up -d
+   ```
 
-3. **Configure environment variables:**
-   Copy the `.env.example` file to `.env` and fill in your database credentials:
+3. Create your local environment file, then fill in the database credentials and a JWT secret:
 
    ```bash
    cp .env.example .env
    ```
 
-4. **Run database migrations:**
+4. Run the migrations and generate the Prisma client:
 
-   Bash
+   ```bash
    npx prisma migrate dev
+   npx prisma generate
+   ```
 
-5. **Start the development server:**
+5. Start the development server:
 
-   Bash
+   ```bash
    npm run dev
+   ```
 
-   The server will be available at http://localhost:3000.
+The API runs at `http://localhost:3000`, and the Swagger documentation is at `http://localhost:3000/api-docs`.
+
+## Endpoints
+
+| Method | Path | Login required | Description |
+| --- | --- | --- | --- |
+| GET | `/` | No | Health check |
+| POST | `/users` | No | Register a user |
+| POST | `/login` | No | Log in and get a token |
+| GET | `/me` | Yes | Current user |
+| POST | `/projects` | Yes | Create a project |
+| GET | `/projects` | Yes | List projects |
+| POST | `/tasks` | Yes | Create a task |
+| GET | `/tasks` | Yes | List tasks |
+
+Send the token in the `Authorization: Bearer <token>` header.
+
+## Status
+
+Work in progress. The modular rewrite, with input validation, a first test and an endpoint for updating task status, is on the `refactor/project-health-check` branch. Team management is in the database schema, but it has no endpoints yet.
