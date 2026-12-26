@@ -1,45 +1,51 @@
 # Task Manager API
 
-Node.js, Express.js, TypeScript and Prisma based REST API for managing users, projects and tasks.
+A REST API for managing projects and tasks, built with Node.js, Express and TypeScript.
 
-## Tech Stack
+## Features
 
-- Node.js
-- Express.js
-- TypeScript
-- PostgreSQL
+- User registration with bcrypt password hashing
+- Login with JWT tokens that expire after one day
+- Protected endpoints for projects and tasks, including task status updates
+- Central input validation and error handling
+- Hungarian and English responses, selected with the `Accept-Language` header
+- Interactive API documentation with Swagger UI in development mode
+
+## Tech stack
+
+- Node.js, Express 5, TypeScript
+- PostgreSQL 15 in Docker
 - Prisma ORM
-- Swagger UI
+- JSON Web Tokens, bcrypt
+- i18next, Swagger UI
 
-## Requirements
+## Getting started
 
-- Node.js
-- Docker Desktop
+You need Node.js and Docker Desktop.
 
-## Setup
-
-1. Install dependencies:
+1. Install the dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start PostgreSQL:
-
-   ```bash
-   docker compose up -d
-   ```
-
-3. Create your local environment file:
+2. Create your local environment file, then fill in the database password and a JWT secret:
 
    ```bash
    cp .env.example .env
    ```
 
-4. Run database migrations:
+3. Start the database:
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. Run the migrations and generate the Prisma client:
 
    ```bash
    npx prisma migrate dev
+   npx prisma generate
    ```
 
 5. Start the development server:
@@ -48,46 +54,49 @@ Node.js, Express.js, TypeScript and Prisma based REST API for managing users, pr
    npm run dev
    ```
 
-The API runs at `http://localhost:3000`.
+The API runs at `http://localhost:3000`, and the Swagger documentation is at `http://localhost:3000/api-docs`.
 
-In development, Swagger UI is available at `http://localhost:3000/api-docs`.
+## Endpoints
 
-## Useful Scripts
+| Method | Path | Login required | Description |
+| --- | --- | --- | --- |
+| GET | `/` | No | Health check |
+| POST | `/users` | No | Register a user |
+| POST | `/login` | No | Log in and get a token |
+| GET | `/me` | Yes | Current user |
+| POST | `/projects` | Yes | Create a project |
+| GET | `/projects` | Yes | List projects |
+| POST | `/tasks` | Yes | Create a task |
+| GET | `/tasks` | Yes | List tasks |
+| PATCH | `/tasks/{id}/status` | Yes | Update a task status (`TODO`, `IN_PROGRESS` or `DONE`) |
+
+Send the token in the `Authorization: Bearer <token>` header.
+
+## Tests
 
 ```bash
-npm run dev
 npm test
 npm run typecheck
 ```
 
-## Current Endpoints
+## Project structure
 
-- `GET /`
-- `POST /users`
-- `POST /login`
-- `GET /me`
-- `POST /projects`
-- `GET /projects`
-- `POST /tasks`
-- `GET /tasks`
-- `PATCH /tasks/{id}/status`
+```text
+src/
+  app.ts      middleware, Swagger and routes
+  index.ts    starts the server
+  config/     environment and Swagger settings
+  db/         Prisma client
+  middleware/ authentication
+  modules/    auth, users, projects and tasks
+  shared/     errors, validation and helpers
+```
 
-## Architecture
+Each module separates routes, controllers, services and validation.
 
-The backend uses a modular Express structure:
+## Status
 
-- `src/app.ts` wires middleware, Swagger and routers together.
-- `src/index.ts` starts the HTTP server.
-- `src/config` contains environment and Swagger configuration.
-- `src/db` contains the Prisma client setup.
-- `src/middleware` contains Express middleware.
-- `src/modules` contains feature modules.
-- `src/shared` contains cross-cutting helpers, errors and shared types.
+Work in progress. Next steps:
 
-Feature modules are organized by responsibility:
-
-- `*.routes.ts` maps HTTP routes to controllers.
-- `*.controller.ts` handles request/response concerns.
-- `*.service.ts` contains business rules.
-- `*.repository.ts` talks to Prisma.
-- `*.validation.ts` validates incoming input.
+- Endpoints for team management (the database schema already has teams)
+- More tests
