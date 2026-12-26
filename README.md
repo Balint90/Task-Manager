@@ -6,7 +6,8 @@ A REST API for managing projects and tasks, built with Node.js, Express and Type
 
 - User registration with bcrypt password hashing
 - Login with JWT tokens that expire after one day
-- Protected endpoints for creating and listing projects and tasks
+- Protected endpoints for projects and tasks, including task status updates
+- Central input validation and error handling
 - Hungarian and English responses, selected with the `Accept-Language` header
 - Interactive API documentation with Swagger UI in development mode
 
@@ -28,16 +29,16 @@ You need Node.js and Docker Desktop.
    npm install
    ```
 
-2. Start the database:
-
-   ```bash
-   docker compose up -d
-   ```
-
-3. Create your local environment file, then fill in the database credentials and a JWT secret:
+2. Create your local environment file, then fill in the database password and a JWT secret:
 
    ```bash
    cp .env.example .env
+   ```
+
+3. Start the database:
+
+   ```bash
+   docker compose up -d
    ```
 
 4. Run the migrations and generate the Prisma client:
@@ -67,9 +68,35 @@ The API runs at `http://localhost:3000`, and the Swagger documentation is at `ht
 | GET | `/projects` | Yes | List projects |
 | POST | `/tasks` | Yes | Create a task |
 | GET | `/tasks` | Yes | List tasks |
+| PATCH | `/tasks/{id}/status` | Yes | Update a task status (`TODO`, `IN_PROGRESS` or `DONE`) |
 
 Send the token in the `Authorization: Bearer <token>` header.
 
+## Tests
+
+```bash
+npm test
+npm run typecheck
+```
+
+## Project structure
+
+```text
+src/
+  app.ts      middleware, Swagger and routes
+  index.ts    starts the server
+  config/     environment and Swagger settings
+  db/         Prisma client
+  middleware/ authentication
+  modules/    auth, users, projects and tasks
+  shared/     errors, validation and helpers
+```
+
+Each module separates routes, controllers, services and validation.
+
 ## Status
 
-Work in progress. The modular rewrite, with input validation, a first test and an endpoint for updating task status, is on the `refactor/project-health-check` branch. Team management is in the database schema, but it has no endpoints yet.
+Work in progress. Next steps:
+
+- Endpoints for team management (the database schema already has teams)
+- More tests
