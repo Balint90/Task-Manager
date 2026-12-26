@@ -8,7 +8,7 @@ services:
       - "5432:5432"
     environment:
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: SzuperTitkos123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Add POSTGRES_PASSWORD to the .env file}
       POSTGRES_DB: task_manager_db
     volumes:
       - pgdata:/var/lib/postgresql/data
